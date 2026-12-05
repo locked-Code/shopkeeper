@@ -1,0 +1,67 @@
+@page "/products/new"
+@rendermode InteractiveServer
+@inject ShopRepository Repo
+@inject NavigationManager Nav
+
+@* WORKED EXAMPLE: a form page. Compare it with ProductForm in the desktop app:
+   same fields, same Product constructor, same exceptions. Only the display is different. *@
+
+<PageTitle>New product</PageTitle>
+
+<h1>New product</h1>
+
+@if (error != null)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div style="max-width: 420px">
+    <div class="mb-3">
+        <label class="form-label">Name</label>
+        <input class="form-control" @bind="name" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Category</label>
+        <select class="form-select" @bind="category">
+            @foreach (string c in ShopSettings.Categories)
+            {
+                <option value="@c">@c</option>
+            }
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Price (FCFA)</label>
+        <input type="number" class="form-control" @bind="price" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Stock</label>
+        <input type="number" class="form-control" @bind="stock" />
+    </div>
+    <button class="btn btn-primary" @onclick="Save">Save</button>
+    <a class="btn btn-link" href="products">Cancel</a>
+</div>
+
+@code {
+    private string name = "";
+    private string category = ShopSettings.Categories[0];
+    private int price;
+    private int stock;
+    private string? error;
+
+    private void Save()
+    {
+        try
+        {
+            Repo.AddProduct(new Product(name, category, price, stock));
+            Nav.NavigateTo("/products");
+        }
+        catch (ArgumentException ex)
+        {
+            error = ex.Message;
+        }
+        catch (InvalidOperationException ex)
+        {
+            error = ex.Message;
+        }
+    }
+}

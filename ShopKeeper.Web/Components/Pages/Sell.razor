@@ -1,0 +1,68 @@
+@page "/sell"
+@rendermode InteractiveServer
+@inject ShopRepository Repo
+
+<PageTitle>Sell</PageTitle>
+
+<h1>Sell</h1>
+
+@if (message != null)
+{
+    <div class="alert @(success ? "alert-success" : "alert-danger")">@message</div>
+}
+
+<div style="max-width: 420px">
+    <div class="mb-3">
+        <label class="form-label">Product</label>
+        <select class="form-select" @bind="productId">
+            <option value="0">Choose a product...</option>
+            @foreach (Product p in products)
+            {
+                <option value="@p.Id">@p.Name - @Money.Format(p.PriceXaf), stock @p.Stock</option>
+            }
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Quantity</label>
+        <input type="number" min="1" class="form-control" @bind="quantity" />
+    </div>
+    <button class="btn btn-primary" @onclick="SellNow">Sell</button>
+</div>
+
+@code {
+    private List<Product> products = new();
+    private int productId;
+    private int quantity = 1;
+    private string? message;
+    private bool success;
+
+    protected override void OnInitialized() => products = Repo.GetAllProducts();
+
+    private void SellNow()
+    {
+        if (productId == 0)
+        {
+            success = false;
+            message = "Choose a product first.";
+            return;
+        }
+
+        try
+        {
+            Sale sale = Repo.Sell(productId, quantity);
+            success = true;
+            message = $"Sold {sale.Quantity} x {sale.ProductName} for {Money.Format(sale.TotalXaf)}.";
+            products = Repo.GetAllProducts();   // stock has changed
+        }
+        catch (ArgumentException ex)
+        {
+            success = false;
+            message = ex.Message;
+        }
+        catch (InvalidOperationException ex)
+        {
+            success = false;
+            message = ex.Message;
+        }
+    }
+}

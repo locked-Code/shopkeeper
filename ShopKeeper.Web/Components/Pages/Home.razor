@@ -1,0 +1,18 @@
+﻿@page "/"
+@inject ShopRepository Repo
+
+<PageTitle>@ShopSettings.ShopName</PageTitle>
+
+<h1>@ShopSettings.ShopName</h1>
+
+<p>Welcome. This page will become the shop's dashboard.</p>
+
+@*
+    BONUS (optional): turn this page into a dashboard that shows
+      - today's sales total          Repo.SalesTotalFor(DateTime.Today)
+      - the number of products       Repo.GetAllProducts().Count
+      - the low-stock products       Repo.LowStockProducts()
+    Load the values into fields in OnInitialized(), then show them with @fieldName.
+    Bootstrap "card" boxes look good for the numbers: <div class="card"><div class="card-body">...</div></div>
+    Look at Products.razor for a worked example.
+*@

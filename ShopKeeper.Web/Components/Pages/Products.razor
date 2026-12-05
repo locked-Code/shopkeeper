@@ -1,0 +1,53 @@
+@page "/products"
+@rendermode InteractiveServer
+@inject ShopRepository Repo
+
+@* WORKED EXAMPLE: read from the repository, show a table, filter as you type. *@
+
+<PageTitle>Products</PageTitle>
+
+<h1>Products</h1>
+
+<div class="d-flex gap-2 mb-3">
+    <input class="form-control" placeholder="Search..."
+           @bind="searchText" @bind:event="oninput" />
+    <button class="btn btn-secondary" @onclick="Reload">Refresh</button>
+    <a class="btn btn-primary" href="products/new">New</a>
+</div>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Category</th>
+            <th class="text-end">Price</th>
+            <th class="text-end">Stock</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var p in FilteredProducts)
+        {
+            <tr class="@(p.IsLowStock ? "table-danger" : "")">
+                <td>@p.Name</td>
+                <td>@p.Category</td>
+                <td class="text-end">@Money.Format(p.PriceXaf)</td>
+                <td class="text-end">@p.Stock</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<p>Stock value: <strong>@Money.Format(products.Sum(p => p.StockValueXaf))</strong></p>
+
+@code {
+    private List<Product> products = new();
+    private string searchText = "";
+
+    private IEnumerable<Product> FilteredProducts =>
+        products.Where(p => p.Name.Contains(searchText, StringComparison.OrdinalIgnoreCase));
+
+    // Runs once when the page opens, like a form's Load event.
+    protected override void OnInitialized() => Reload();
+
+    private void Reload() => products = Repo.GetAllProducts();
+}
